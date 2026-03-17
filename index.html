@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>365 Planner</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:20px;
+max-width:700px;
+margin:auto;
+}
+
+.day{
+border:1px solid #ccc;
+padding:10px;
+margin:5px;
+display:inline-block;
+cursor:pointer;
+}
+
+.task{
+display:flex;
+gap:10px;
+margin-bottom:5px;
+}
+
+textarea{
+width:100%;
+height:120px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>365 Planner</h1>
+
+<h2>Calendar</h2>
+
+<div id="calendar"></div>
+
+<hr>
+
+<h2 id="dateTitle"></h2>
+
+<h3>WORK</h3>
+
+<div id="workList"></div>
+
+<input id="workInput">
+<button onclick="addWork()">追加</button>
+
+<h3>PRIVATE</h3>
+
+<div id="privateList"></div>
+
+<input id="privateInput">
+<button onclick="addPrivate()">追加</button>
+
+<h3>MEMO</h3>
+
+<textarea id="memo"></textarea>
+
+<button onclick="saveMemo()">保存</button>
+
+<script>
+
+let currentDate=""
+
+function generateCalendar(){
+
+const calendar=document.getElementById("calendar")
+
+for(let i=1;i<=31;i++){
+
+let div=document.createElement("div")
+
+div.className="day"
+
+div.innerText=i
+
+div.onclick=()=>openDay(i)
+
+calendar.appendChild(div)
+
+}
+
+}
+
+function openDay(day){
+
+const date=`2026-03-${String(day).padStart(2,"0")}`
+
+currentDate=date
+
+document.getElementById("dateTitle").innerText=date
+
+loadDay()
+
+}
+
+function getData(){
+
+let data=localStorage.getItem("planner_"+currentDate)
+
+if(!data){
+
+return{
+work:[],
+private:[],
+memo:""
+}
+
+}
+
+return JSON.parse(data)
+
+}
+
+function saveData(data){
+
+localStorage.setItem(
+"planner_"+currentDate,
+JSON.stringify(data)
+)
+
+}
+
+function loadDay(){
+
+let data=getData()
+
+renderList("workList",data.work,"work")
+
+renderList("privateList",data.private,"private")
+
+document.getElementById("memo").value=data.memo
+
+}
+
+function renderList(id,list,type){
+
+const box=document.getElementById(id)
+
+box.innerHTML=""
+
+list.forEach((t,i)=>{
+
+let div=document.createElement("div")
+
+div.className="task"
+
+div.innerHTML=`
+<input type="checkbox" ${t.done?"checked":""} onchange="toggle('${type}',${i})">
+${t.task}
+`
+
+box.appendChild(div)
+
+})
+
+}
+
+function toggle(type,i){
+
+let data=getData()
+
+data[type][i].done=!data[type][i].done
+
+saveData(data)
+
+loadDay()
+
+}
+
+function addWork(){
+
+let input=document.getElementById("workInput")
+
+let data=getData()
+
+data.work.push({task:input.value,done:false})
+
+saveData(data)
+
+input.value=""
+
+loadDay()
+
+}
+
+function addPrivate(){
+
+let input=document.getElementById("privateInput")
+
+let data=getData()
+
+data.private.push({task:input.value,done:false})
+
+saveData(data)
+
+input.value=""
+
+loadDay()
+
+}
+
+function saveMemo(){
+
+let data=getData()
+
+data.memo=document.getElementById("memo").value
+
+saveData(data)
+
+}
+
+generateCalendar()
+
+</script>
+
+</body>
+</html>
